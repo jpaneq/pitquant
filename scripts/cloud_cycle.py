@@ -39,10 +39,14 @@ def main() -> int:
     }
     with factory() as s:
         required = set(s.scalars(select(PaperPosition.security_id)))
-        required.update(s.scalars(select(DailyPick.security_id)))
+        required.update(
+            s.scalars(select(DailyPick.security_id).where(DailyPick.status == "ANALYZED"))
+        )
+        required.discard(None)
+        pilot_tickers = set()
         for model in records(s, "MODEL"):
             if model.market == "EQUITY":
-                required.update(find_security(s, t) for t in model.payload["universe"])
+                pilot_tickers.update(model.payload["universe"])
     # Separate sessions ensure a provider failure does not roll back another source.
     for market in ("EQUITY", "BTC"):
         try:
@@ -59,7 +63,12 @@ def main() -> int:
                         for t, v in report[market].get("tickers", {}).items()
                         if v.startswith("FAILED:")
                     ]
-                    critical = [t for t in failed if find_security(s, t.split(".")[0]) in required]
+                    critical = [
+                        t
+                        for t in failed
+                        if t.split(".")[0] in pilot_tickers
+                        or find_security(s, t.split(".")[0]) in required
+                    ]
                     if critical:
                         report["errors"].append({"market": market, "tickers": critical})
                     if extra := sorted(set(failed) - set(critical)):
