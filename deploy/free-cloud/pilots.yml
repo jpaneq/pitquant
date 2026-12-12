@@ -56,6 +56,9 @@ jobs:
         working-directory: runtime
         continue-on-error: true
         run: python ../app/scripts/cloud_cycle.py
+      - name: Measure repository Actions usage
+        working-directory: runtime
+        run: python ../app/scripts/cloud_usage.py
       - name: Export private dashboard
         working-directory: runtime
         run: python ../app/scripts/free_cloud_report.py

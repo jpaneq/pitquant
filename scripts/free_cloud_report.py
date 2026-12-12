@@ -48,6 +48,8 @@ def main() -> None:
         holdout_outcomes_accessed=0,
         oot_outcomes_accessed=0,
     )
+    usage = Path("data/reports/cloud-usage.json")
+    report["usage"] = json.loads(usage.read_text()) if usage.exists() else None
     cycle = Path("data/reports/cloud-cycle-latest.json")
     report["cycle"] = json.loads(cycle.read_text()) if cycle.exists() else None
     target = Path("data/reports/mobile-dashboard.json")
