@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily BTC and equity pilot follow-up independent of the Mac
+
+[Timer]
+OnCalendar=*-*-* 00:05:00 UTC
+OnCalendar=*-*-* 21:20:00 UTC
+Persistent=true
+RandomizedDelaySec=30
+Unit=pitquant-cycle.service
+
+[Install]
+WantedBy=timers.target

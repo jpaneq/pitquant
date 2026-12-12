@@ -1,0 +1,39 @@
+name: pitquant
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/oracle/Dockerfile
+    image: pitquant-oracle:local
+    restart: unless-stopped
+    environment:
+      PITQUANT_DATABASE_URL: sqlite+pysqlite:////app/data/pitquant.db?timeout=60
+      TZ: UTC
+    volumes:
+      - /srv/pitquant/data:/app/data
+    expose: ["8000"]
+    read_only: true
+    tmpfs: ["/tmp:size=256m,mode=1777"]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      PITQUANT_HOST: ${PITQUANT_HOST:?Set the HTTPS hostname}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - /etc/pitquant/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api: {condition: service_healthy}
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+volumes:
+  caddy-data:
+  caddy-config:

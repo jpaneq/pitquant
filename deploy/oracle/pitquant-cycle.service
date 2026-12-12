@@ -1,0 +1,13 @@
+[Unit]
+Description=PITQuant data refresh and forward review (no fitting or orders)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/pitquant
+EnvironmentFile=/etc/pitquant/server.env
+ExecStart=/usr/bin/flock -n /run/lock/pitquant-cycle.lock /usr/bin/docker compose -f deploy/oracle/compose.yaml run --rm -T --no-deps api python scripts/cloud_cycle.py
+TimeoutStartSec=7200
+UMask=0077

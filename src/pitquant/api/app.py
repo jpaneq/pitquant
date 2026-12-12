@@ -225,12 +225,16 @@ def _mount_frontend(app: FastAPI) -> None:
     """Serve the built Analyzer SPA (``frontend/dist``) when it exists: one process for API + UI.
     Browser navigations to /analyzer/AAPL get index.html; API paths such as
     /analyzer/AAPL/summary are untouched."""
+    import os
     from pathlib import Path
 
     from fastapi.responses import FileResponse
     from fastapi.staticfiles import StaticFiles
 
-    dist = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+    dist = Path(
+        os.environ.get("PITQUANT_FRONTEND_DIST")
+        or Path(__file__).resolve().parents[3] / "frontend" / "dist"
+    )
     if not (dist / "index.html").exists():
         return
     app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")

@@ -1,0 +1,10 @@
+{$PITQUANT_HOST} {
+    basic_auth {
+        jairo @@PASSWORD_HASH@@
+    }
+    reverse_proxy api:8000
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy same-origin
+    }
+}
