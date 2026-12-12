@@ -1,8 +1,15 @@
 # Pilotos sin servidor permanente
 
-Pilotos remotos: verificados en GitHub Actions (run 48979232511). Panel protegido:
-https://pitquant-pilots.vercel.app. Actualización automática del panel: pendiente de
-la credencial de proyecto y de verificar el primer despliegue desde Actions.
+Pilotos remotos y actualización del panel: verificados en GitHub Actions (run
+49002141185). Panel protegido: https://pitquant-pilots.vercel.app. El JSON servido
+coincide exactamente con el checkpoint remoto restaurado y verificado. Credencial
+de Vercel limitada al proyecto pitquant-pilots y guardada en GitHub Secrets.
+
+HORARIO EN PAUSA: falta verificar un presupuesto de Actions de $0 con bloqueo de
+sobrecostes para pitquant-backups. La interfaz de facturación exige terminar el 2FA
+de la cuenta GitHub. No se presupone que los límites de tiempo del workflow sustituyan
+el bloqueo de facturación de la cuenta. Tras completar el 2FA y verificar el bloqueo,
+reactivar con `gh workflow enable pilots.yml --repo jpaneq/pitquant-backups`.
 
 Backup completo `full-project-2026-12-12`: 73.806 archivos, 114.264.281.773 bytes
 originales, 13 partes. Restauración streaming independiente y SHA-256 de cada archivo
@@ -42,6 +49,8 @@ Los despliegues Git automáticos se desactivan en `vercel.json`; solo se publica
 snapshot después de persistir y verificar el checkpoint privado. No se desconecta
 la integración ni se toca el proyecto app-test. Un proyecto vacío `pitquant`, creado
 durante la preparación, no tiene despliegues ni datos; el activo es pitquant-pilots.
+Ambos tienen el Ignore Command `exit 0`; los despliegues CLI de Actions se han
+verificado y sí funcionan. El proyecto vacío no publica nada desde Git.
 
 Antes de apagar el escritor local: primer ciclo remoto completo, checkpoint descargado
 y verificado, modelos y predicciones previas idénticos y panel protegido accesible.
