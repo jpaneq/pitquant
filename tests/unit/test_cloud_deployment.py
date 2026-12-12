@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from types import SimpleNamespace
 
 import pytest
@@ -57,6 +58,23 @@ def test_cloud_refresh_failure_still_reviews_without_fitting(
 def test_provider_failure_only_blocks_legacy_if_used_by_existing_evidence(
     critical, factory, settings, monkeypatch, tmp_path
 ):
+    # BTC and unresolved analyzed picks legitimately have no equity security ID.
+    # None must never match an unresolved, unrelated failed equity ticker.
+    with factory() as s:
+        s.add(
+            cloud_cycle.DailyPick(
+                run_date=date(2026, 12, 12),
+                market="BTC",
+                status="ANALYZED",
+                ticker="BTC",
+                security_id=None,
+                params_version="synthetic",
+                params={},
+                decisions=[],
+                unavailable={},
+            )
+        )
+        s.commit()
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(cloud_cycle, "get_settings", lambda: settings)
     monkeypatch.setattr(cloud_cycle, "make_engine", lambda *_: None)
@@ -75,7 +93,7 @@ def test_provider_failure_only_blocks_legacy_if_used_by_existing_evidence(
             else []
         ),
     )
-    monkeypatch.setattr(cloud_cycle, "find_security", lambda *_: "synthetic-security")
+    monkeypatch.setattr(cloud_cycle, "find_security", lambda *_: None)
     monkeypatch.setattr(
         cloud_cycle, "PublicProvider", lambda *_: SimpleNamespace(spot=lambda: "OK")
     )
