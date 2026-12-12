@@ -5,11 +5,11 @@ Pilotos remotos y actualización del panel: verificados en GitHub Actions (run
 coincide exactamente con el checkpoint remoto restaurado y verificado. Credencial
 de Vercel limitada al proyecto pitquant-pilots y guardada en GitHub Secrets.
 
-HORARIO EN PAUSA: falta verificar un presupuesto de Actions de $0 con bloqueo de
-sobrecostes para pitquant-backups. La interfaz de facturación exige terminar el 2FA
-de la cuenta GitHub. No se presupone que los límites de tiempo del workflow sustituyan
-el bloqueo de facturación de la cuenta. Tras completar el 2FA y verificar el bloqueo,
-reactivar con `gh workflow enable pilots.yml --repo jpaneq/pitquant-backups`.
+HORARIO ACTIVO: el 2026-12-12 se verificó en GitHub Billing el presupuesto de
+Actions de la cuenta jpaneq: $0.00 / $0.00, «Usage blocked». El bloqueo de uso
+de pago protege también pitquant-backups. Se reactivó pilots.yml y se lanzó
+la comprobación 49030087855. Horario: 00:17 y 22:17 UTC; puede sufrir retrasos
+del planificador. Si se agota la cuota gratuita, las ejecuciones pueden detenerse.
 
 Backup completo `full-project-2026-12-12`: 73.806 archivos, 114.264.281.773 bytes
 originales, 13 partes. Restauración streaming independiente y SHA-256 de cada archivo
