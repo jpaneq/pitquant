@@ -1,6 +1,14 @@
 # Pilotos sin servidor permanente
 
-Estado: despliegue en curso. No confundir código preparado con servicio verificado.
+Pilotos remotos: verificados en GitHub Actions (run 48979232511). Panel protegido:
+https://pitquant-pilots.vercel.app. Actualización automática del panel: pendiente de
+la credencial de proyecto y de verificar el primer despliegue desde Actions.
+
+Backup completo `full-project-2026-12-12`: 73.806 archivos, 114.264.281.773 bytes
+originales, 13 partes. Restauración streaming independiente y SHA-256 de cada archivo
+verificados en Actions run 48980582142. Recibo en la release privada. Nada original
+se ha borrado. El escritor local `com.pitquant.daily-routine` está desactivado; antes
+de reactivarlo se debe parar el remoto y restaurar el checkpoint más reciente.
 
 La tarea privada `jpaneq/pitquant-backups/.github/workflows/pilots.yml` restaura un
 checkpoint operativo verificado, descarga precios públicos, genera predicciones reales
@@ -29,6 +37,11 @@ en el repositorio público. La clave Vercel se guarda como secret, nunca en Git 
 Acceso: usuario `jairo`, contraseña local fuera de Git en `data/.env.cloud-access`.
 El dominio propuesto es `pilotos.proyexia.es`; su DNS está en Cloudflare, no Hostinger.
 Business Web Hosting existente: 50 GB, 3 GB RAM; no se contratan mejoras ni VPS.
+
+Los despliegues Git automáticos se desactivan en `vercel.json`; solo se publica el
+snapshot después de persistir y verificar el checkpoint privado. No se desconecta
+la integración ni se toca el proyecto app-test. Un proyecto vacío `pitquant`, creado
+durante la preparación, no tiene despliegues ni datos; el activo es pitquant-pilots.
 
 Antes de apagar el escritor local: primer ciclo remoto completo, checkpoint descargado
 y verificado, modelos y predicciones previas idénticos y panel protegido accesible.

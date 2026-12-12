@@ -24,3 +24,4 @@ frontend/playwright-report/
 
 deploy/free-cloud/.vercel/
 deploy/free-cloud/private/snapshot.json
+.vercel
