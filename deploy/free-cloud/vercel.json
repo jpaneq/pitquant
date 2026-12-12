@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.py": {"includeFiles": "private/**", "maxDuration": 10}
+  },
+  "rewrites": [{"source": "/(.*)", "destination": "/api/index"}]
+}

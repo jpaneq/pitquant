@@ -1,0 +1,82 @@
+# Install in the PRIVATE jpaneq/pitquant-backups repository, not the public source repo.
+name: Forward pilots (free)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 0,22 * * *'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: forward-pilots-single-writer
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PITQUANT_DATABASE_URL: sqlite+pysqlite:///data/pitquant.db
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      NUMEXPR_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private repository and bounded monthly run count
+        shell: bash
+        run: |
+          test "$(gh repo view "$GITHUB_REPOSITORY" --json isPrivate --jq .isPrivate)" = true
+          month=$(date -u +%Y-%m-01)
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pilots.yml/runs?created=%3E%3D$month&per_page=1" --jq .total_count)
+          test "$count" -le 70
+      - name: Fetch pinned application source
+        shell: bash
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/jpaneq/pitquant.git app
+          git -C app fetch origin "$(cat SOURCE_REF)"
+          git -C app checkout --detach "$(cat SOURCE_REF)"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore latest verified operational checkpoint
+        shell: bash
+        run: |
+          tag=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 100 --json tagName --jq '[.[] | select(.tagName | startswith("pilot-state-"))][0].tagName')
+          test -n "$tag" && test "$tag" != null
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir checkpoint
+          cd checkpoint
+          sha256sum --check STATE_SHA256.txt
+          cd ..
+          python app/scripts/free_cloud_state.py restore --source checkpoint/state.tar.gz --destination runtime
+      - name: Install runtime (no paid services)
+        run: pip install ./app httpx reportlab
+      - name: Refresh and assess existing pilots (zero fits, zero orders)
+        id: cycle
+        working-directory: runtime
+        continue-on-error: true
+        run: python ../app/scripts/cloud_cycle.py
+      - name: Export private dashboard
+        working-directory: runtime
+        run: python ../app/scripts/free_cloud_report.py
+      - name: Publish and restore-verify checkpoint before changing dashboard
+        run: python app/scripts/publish_free_state.py
+      - name: Deploy protected read-only mobile panel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        shell: bash
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo '::warning::Pilots persisted. Vercel authentication is pending; dashboard not deployed.'
+            exit 0
+          fi
+          cp runtime/data/reports/mobile-dashboard.json app/deploy/free-cloud/private/snapshot.json
+          cd app/deploy/free-cloud
+          npx --yes vercel@69.1.0 deploy --prod --yes
+      - name: Signal provider or cycle failures after saving evidence
+        if: steps.cycle.outcome == 'failure'
+        run: |
+          echo '::error::One or more providers/reviews failed; state was retained. Read the private report.'
+          exit 1

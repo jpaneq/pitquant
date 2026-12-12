@@ -37,12 +37,24 @@ def main() -> int:
                     if market == "EQUITY"
                     else str(PublicProvider(s, store).spot())
                 )
+                if market == "EQUITY":
+                    failed = [
+                        t
+                        for t, v in report[market].get("tickers", {}).items()
+                        if v.startswith("FAILED:")
+                    ]
+                    if failed:
+                        report["errors"].append({"market": market, "tickers": failed})
                 s.commit()
         except Exception as exc:
             report["errors"].append({"market": market, "error": type(exc).__name__})
     with factory() as s:
         report["pilots"] = run_cycle(s, Path("data/forward-pilots-v1"), cfg=cfg)
-        report["legacy"] = {**evaluate_positions(s, cfg), **evaluate_virtual(s, cfg)}
+        report["legacy"] = (
+            {"status": "SKIPPED_PROVIDER_ERRORS"}
+            if report["errors"]
+            else {**evaluate_positions(s, cfg), **evaluate_virtual(s, cfg)}
+        )
         s.commit()
     report["completed_at"] = utc_now().isoformat()
     destination = Path("data/reports/cloud-cycle-latest.json")

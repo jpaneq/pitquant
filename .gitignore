@@ -21,3 +21,6 @@ frontend/test-results/
 frontend/playwright-report/
 
 .btc-venv/
+
+deploy/free-cloud/.vercel/
+deploy/free-cloud/private/snapshot.json
