@@ -61,3 +61,16 @@ No ejecutar el antiguo plan de limpieza de noviembre para los datos de diciembre
 Codex móvil controla este chat a través del Mac despierto y conectado. La ejecución
 programada de GitHub sí es independiente del Mac; este despliegue no promete agentes
 generativos permanentes ni entrenamiento continuo incluido en las suscripciones.
+
+## Indicador de consumo
+
+El panel lee cloud-usage.json, recogido en cada ciclo mediante el token de Actions
+con permiso actions:read. Suma minutos redondeados por job terminado, incluidos
+reintentos, de los runs creados durante el mes UTC en este repositorio. No equivale
+a facturación: excluye otros repositorios, almacenamiento, jobs aún abiertos y runs
+creados antes del mes. El límite de 70 es operativo, no la cuota gratuita de cuenta.
+Un error de API muestra «no disponible», nunca cero ni un saldo inventado.
+El enlace a GitHub Billing permite consultar el uso global real.
+
+WEEKLY_REVIEW.md contiene un prompt para revisiones con IA; no hay una tarea de IA
+activada por este despliegue. Las tareas locales necesitan el Mac encendido.
