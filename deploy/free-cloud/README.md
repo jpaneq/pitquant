@@ -26,7 +26,7 @@ Vercel Hobby sirve solamente un panel de lectura con autenticación Basic sobre 
 El snapshot no se publica como fichero estático; solo sale tras autenticar al usuario.
 Si falta el hash de contraseña, falla cerrado. Datos financieros/modelos/DB no entran
 en el repositorio público. La clave Vercel se guarda como secret, nunca en Git ni logs.
-Acceso: usuario `jairo`, contraseña local fuera de Git en `data/cloud-access.txt`.
+Acceso: usuario `jairo`, contraseña local fuera de Git en `data/.env.cloud-access`.
 El dominio propuesto es `pilotos.proyexia.es`; su DNS está en Cloudflare, no Hostinger.
 Business Web Hosting existente: 50 GB, 3 GB RAM; no se contratan mejoras ni VPS.
 

@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+from types import SimpleNamespace
+
+import pytest
 from fastapi.testclient import TestClient
 from scripts import cloud_cycle
 
@@ -47,3 +51,40 @@ def test_cloud_refresh_failure_still_reviews_without_fitting(
     assert cloud_cycle.main() == 1
     assert calls == [True]
     assert (tmp_path / "data/reports/cloud-cycle-latest.json").exists()
+
+
+@pytest.mark.parametrize("critical", [False, True])
+def test_provider_failure_only_blocks_legacy_if_used_by_existing_evidence(
+    critical, factory, settings, monkeypatch, tmp_path
+):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(cloud_cycle, "get_settings", lambda: settings)
+    monkeypatch.setattr(cloud_cycle, "make_engine", lambda *_: None)
+    monkeypatch.setattr(cloud_cycle, "make_session_factory", lambda *_: factory)
+    monkeypatch.setattr(
+        cloud_cycle,
+        "ingest_universe",
+        lambda *_: {"tickers": {"EXAMPLE": "FAILED: synthetic unavailable provider"}},
+    )
+    monkeypatch.setattr(
+        cloud_cycle,
+        "records",
+        lambda *_: (
+            [SimpleNamespace(market="EQUITY", payload={"universe": ["EXAMPLE"]})]
+            if critical
+            else []
+        ),
+    )
+    monkeypatch.setattr(cloud_cycle, "find_security", lambda *_: "synthetic-security")
+    monkeypatch.setattr(
+        cloud_cycle, "PublicProvider", lambda *_: SimpleNamespace(spot=lambda: "OK")
+    )
+    monkeypatch.setattr(cloud_cycle, "run_cycle", lambda *_, **kw: {"orders_opened": 0})
+    reviewed = []
+    monkeypatch.setattr(cloud_cycle, "evaluate_positions", lambda *_: reviewed.append(True) or {})
+    monkeypatch.setattr(cloud_cycle, "evaluate_virtual", lambda *_: {})
+    assert cloud_cycle.main() == int(critical)
+    assert bool(reviewed) is not critical
+    report = json.loads((tmp_path / "data/reports/cloud-cycle-latest.json").read_text())
+    assert bool(report["errors"]) is critical
+    assert bool(report["warnings"]) is not critical
