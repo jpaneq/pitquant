@@ -38,6 +38,7 @@ def run_cycle(
         "started_at": now.isoformat(),
         "fits": [],
         "forecasts": [],
+        "new_forecasts": 0,
         "gaps": [],
         "reviews": 0,
         "orders_opened": 0,
@@ -63,6 +64,9 @@ def run_cycle(
         challengers = [m for m in models if not m.payload["baseline"]]
         if challengers:
             active.append(challengers[-1])
+        # Prediction keys include the feature date, so a cycle without a new closed bar
+        # returns the existing record; only genuinely new records are counted as new.
+        known = {r.record_id for r in records(s, "PREDICTION", market)}
         frames_live = {}
         tickers = sorted({t for m in active for t in m.payload["universe"]})
         for ticker in tickers:
@@ -76,12 +80,16 @@ def run_cycle(
                     continue
                 try:
                     row = predict(s, m, ticker, frames_live[ticker], utc_now())
+                    is_new = row.record_id not in known
+                    summary["new_forecasts"] += int(is_new)
                     summary["forecasts"].append(
                         {
                             "id": row.record_id,
                             "market": market,
                             "ticker": ticker,
                             "p_up": row.payload["p_up"],
+                            "feature_date": row.payload["feature_date"],
+                            "new": is_new,
                         }
                     )
                 except ValueError as exc:

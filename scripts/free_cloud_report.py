@@ -6,21 +6,41 @@ import json
 from pathlib import Path
 
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from pitquant.config.settings import get_settings
 from pitquant.core.timeutils import utc_now
-from pitquant.db.models import SecurityProfile
+from pitquant.db.models import SecurityProfile, TickerHistory
 from pitquant.db.models_positions import PaperPosition
 from pitquant.db.models_routine import DailyEvaluation
 from pitquant.db.session import make_engine, make_session_factory
 from pitquant.forward.service import status
 
 
+def ticker_labels(s: Session) -> dict[str, str]:
+    """Display labels only: profile ticker, else the most recent open ticker interval.
+
+    Securities without a descriptive profile (e.g. BME composition or routine-only
+    securities) previously surfaced as raw UUIDs in the panel.
+    """
+    labels: dict[str, str] = {}
+    for r in s.scalars(
+        select(TickerHistory)
+        .where(TickerHistory.valid_to.is_(None))
+        .order_by(TickerHistory.valid_from, TickerHistory.id)
+    ):
+        labels[r.security_id] = r.ticker
+    for p in s.scalars(select(SecurityProfile)):
+        if p.current_ticker:
+            labels[p.security_id] = p.current_ticker
+    return labels
+
+
 def main() -> None:
     cfg = get_settings()
     with make_session_factory(make_engine(cfg.database.url))() as s:
         report = status(s)
-        tickers = {r.security_id: r.current_ticker for r in s.scalars(select(SecurityProfile))}
+        tickers = ticker_labels(s)
         latest = {}
         for r in s.scalars(select(DailyEvaluation).order_by(DailyEvaluation.evaluated_at)):
             latest[r.position_id] = r
